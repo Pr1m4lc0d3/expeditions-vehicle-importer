@@ -53,11 +53,13 @@ Every one of those was tested against a working mod on the same install, and
 every one had a counterexample — a mod that got it "wrong" and rendered fine.
 None of them matter. The problem is in the texture payload bytes.
 
-Equally, **do not try to decode the `.pct`**. The payload is the right size for
-BC3 with a mip chain but is swizzled or proprietary; a correct BC3 decode scores
-under 15 mean error against a known source image, and every byte offset in the
-file scores about 66, which is noise. `--extract-textures` also returns nothing
-useful. You do not need to decode anything — you re-encode instead.
+> **Corrected on December 28, 2026.** This page used to say the pixels in a
+> `.pct` can't be read. They can. SnowRunner's files have one extra 10-byte field
+> (tag `0x104`) in front of the pixels. Take it out, subtract 10 from the "next"
+> offset of the two fields after it, and the file is byte for byte what the
+> Expeditions converter writes. That held for all 140 textures we had in both
+> forms, and it keeps the author's paint. See `convert_pct()` in
+> `truck_converter.py`.
 
 ## First check whether you need to re-encode at all
 
@@ -172,8 +174,8 @@ fails.
 
 ## What you will and will not get
 
-Re-encoding fixes the *encoding*. It does not recover the original artist's work,
-because that art only exists inside the undecodable `.pct` files.
+Taking out the extra field keeps the author's paint exactly. `port_vehicle.py`
+doesn't do that: it makes new textures.
 
 If you generate flat colours from material names, you get a clean, correctly
 coloured vehicle with working paint, glass and lights — not the author's livery,

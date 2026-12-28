@@ -1,11 +1,37 @@
 # Expeditions Vehicle Importer
 
 **Ports SnowRunner trucks into Expeditions: A MudRunner Game.** Point it at a
-mod and you get a vehicle that renders properly, keeps its bumpers and tyres,
-and sits in the truck store with artwork that looks like it belongs there.
+mod and you get a vehicle that renders properly, keeps its own paint, and sits
+in the truck store.
+
+## The easy way: an app, no Python
+
+**[Download SnowRunner Truck Converter.exe](https://github.com/Pr1m4lc0d3/expeditions-vehicle-importer/releases/latest/download/SnowRunner.Truck.Converter.exe)**
+and double-click it. Pick a SnowRunner truck from the list, or a mod's `.zip` or
+`.pak`. It tells you what will work and what won't, then converts the truck and
+puts it in your game. The [step-by-step page](https://pr1m4lc0d3.github.io/expeditions-map-guide/65-vehicles/convert-a-snowrunner-truck.html)
+has pictures and fixes.
+
+Not every truck is worth it. Cranes, trailer and log haulers, big highway trucks
+and anything on tracks are poor fits, and a reworked version of one of
+SnowRunner's own trucks can't be converted at all.
+
+The app is `truck_converter_app.py` over `truck_converter.py`, both in this
+repository. The same job from a terminal:
 
 ```
-python port_vehicle.py port truck_mod.zip --id 12345 --name "My Truck"
+python truck_converter.py check   "C:\Mods\truck.zip"
+python truck_converter.py convert "C:\Mods\truck.zip" --name "My Truck"
+```
+
+## The older command-line importer
+
+Use this when you want to repaint a truck, rebuild its artwork or skins, or do
+the job one step at a time. It paints the truck in flat colors unless you give it
+the author's `.tga` files with `--donor`.
+
+```
+python port_vehicle.py port truck_mod.zip --id 9100500 --name "My Truck"
 ```
 
 The two games share one Saber mod format, so the meshes come across as they are.
@@ -62,8 +88,8 @@ python game_paths.py
 If it comes up empty, tell it and it'll stop guessing:
 
 ```
-set EXPEDITIONS_DIR=D:\Games\ExpeditionsAMudRunnerGame
-set SNOWRUNNER_DIR=D:\Games\SnowRunner
+$env:EXPEDITIONS_DIR = "D:\Games\ExpeditionsAMudRunnerGame"
+$env:SNOWRUNNER_DIR  = "D:\Games\SnowRunner"
 ```
 
 ### Do I need SnowRunner?
@@ -86,8 +112,12 @@ meshes of its own, that is when you need the game. Not before.
 
 ```
 python port_vehicle.py analyze <mod.zip>
-python port_vehicle.py port    <mod.zip> --id <modid> --name "My Truck"
+python port_vehicle.py port    <mod.zip> --id 9100500 --name "My Truck"
 ```
+
+`<mod.zip>` is a mod.io download or a folder that holds the mod's main `.pak`
+and its `pc.pak`. `--id` is a number you make up, not the mod's own: the game
+manages folders named after real mod.io numbers and can delete yours.
 
 `analyze` changes nothing. It tells you what you're holding: meshes, materials,
 which textures have no colour to draw from, and which artwork fields the author
@@ -109,6 +139,8 @@ process in order, with each trap sitting at the step where it actually bites you
 
 | | |
 |---|---|
+| `truck_converter_app.py` | the app: pick a truck, read the verdict, convert it |
+| `truck_converter.py` | what the app runs. Keeps the author's paint |
 | `port_vehicle.py` | the port itself: analyse, re-encode, repack, install |
 | `port_sounds.py` | gives a ported truck its engine back. Runs automatically on install |
 | `expeditions_features.py` | inventory limit, supplies cameras, metal detector, garage tabs, and the gear carrier you choose. Runs automatically on install |
@@ -150,9 +182,12 @@ console build to compare against, I'd like to see it.
 
 ## Two things that'll save you time
 
-You can't decode a `.pct`. The payload is proprietary, and every byte offset in
-the file scores as noise against a known source image. So don't try. You
-re-encode instead, using `ResourceConverter.exe`, which ships with Expeditions.
+You don't have to re-encode a SnowRunner `.pct`. This page used to say its
+pixels couldn't be recovered. They can: the file has one extra 10-byte field
+(tag `0x104`) in front of them. `convert_pct()` in `truck_converter.py` takes it
+out and moves two offsets, and the result matched the Expeditions converter's
+own output byte for byte on all 140 textures we had in both forms. For new
+artwork you still need `ResourceConverter.exe`, which ships with Expeditions.
 `port_vehicle.py` checks that encoder against a file the game itself produced
 before it touches anything of yours.
 

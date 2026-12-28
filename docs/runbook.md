@@ -30,7 +30,7 @@ alone.
 ## 1. Analyse before you build
 
 ```
-python port_vehicle.py analyze <mod.zip|mod.pak>
+python port_vehicle.py analyze <mod.zip or mod folder>
 ```
 
 Reports the materials, which ones it has colours for, which ones the author
@@ -100,11 +100,14 @@ than mapping.
 
 ## 5. Textures: re-encode with the game's own converter
 
-A ported truck renders **solid black** because its `.pct` files were encoded by
-SnowRunner's converter and Expeditions cannot decode them. The container header
-is byte-identical between the games, so you cannot tell by looking.
+A ported truck renders **solid black** because its `.pct` files were written by
+SnowRunner's converter, which puts one extra 10-byte field (tag `0x104`) in front
+of the pixels. Expeditions doesn't know that field.
 
-Do not try to decode `.pct`. Re-encode instead, with
+**To keep the author's paint, take the field out.** The
+[converter app](https://pr1m4lc0d3.github.io/expeditions-map-guide/65-vehicles/convert-a-snowrunner-truck.html)
+does it for you, and so does `convert_pct()` in `truck_converter.py`. Make new
+textures only when you want different paint or one is missing, with
 `Sources\Bin\ResourceConverter.exe`.
 
 ```
@@ -184,7 +187,7 @@ Three files go to `.modio\mods\<id>\`: `<Name>.pak`, a file named literally
 >    With `user.id = 0` in `authentication.json` it reconciles `.modio\mods`
 > against the subscriptions it knows about and removes anything it cannot
 > account for, then drops the vehicle from the garage and saves.
-> `restore_mods.ps1` puts them back.
+> Keep a copy of the finished folder so you can put it back, and see `protect_mods.ps1`.
 
 Never swap a pak while the game is running, and never remove a mod a save
 references.
